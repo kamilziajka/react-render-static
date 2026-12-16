@@ -71,7 +71,7 @@ There is no linter and no formatter configured.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `master` and on pull requests. For each of Node.js 22, 24 and 26 it runs `npm ci` and `npm run check`.
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. For each of Node.js 22, 24 and 26 it runs `npm ci` and `npm run check`.
 
 `.github/workflows/release.yml` runs when a tag starting with `v` is pushed. On Node.js 24 it:
 
