@@ -21,7 +21,7 @@
   "type": "module",
   "sideEffects": false,
   "bin": {
-    "react-render-static": "./dist/cli/bin.js"
+    "react-render-static": "dist/cli/bin.js"
   },
   "exports": {
     ".": {
