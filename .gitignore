@@ -1,5 +1,6 @@
 /.idea
-
-/node_modules
-/npm-debug.log*
-/lib
+node_modules
+npm-debug.log*
+dist
+coverage
+*.tgz

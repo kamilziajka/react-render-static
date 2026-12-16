@@ -1,45 +1,71 @@
 {
   "name": "react-render-static",
-  "version": "1.1.0",
-  "description": "react-render-static",
+  "version": "2.0.0",
+  "description": "Render React elements to static XML or HTML markup without any HTML semantics validation",
+  "keywords": [
+    "react",
+    "render",
+    "static",
+    "xml",
+    "markup",
+    "renderer",
+    "cli"
+  ],
   "author": "Kamil Ziajka <k@zet.email>",
   "license": "MIT",
   "homepage": "https://github.com/kamilziajka/react-render-static",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kamilziajka/react-render-static.git"
+    "url": "git+https://github.com/kamilziajka/react-render-static.git"
   },
-  "main": "lib/index.js",
-  "types": "lib/index.d.ts",
+  "type": "module",
+  "sideEffects": false,
   "bin": {
-    "react-render-static": "bin/cli.js"
+    "react-render-static": "./dist/cli/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/index.d.ts",
+      "default": "./dist/cli/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "build:clean": "rimraf lib",
-    "build:compile": "babel --source-maps --extensions \".ts\" --out-dir lib src",
-    "build:declaration": "tsc",
-    "build": "npm run build:clean && npm run build:compile && npm run build:declaration",
-    "prepublish": "npm run test && npm run build",
-    "test:unit": "jest",
-    "test": "npm run test:unit"
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli/bin.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "npm run build && vitest run --coverage",
+    "check": "npm run typecheck && npm run test",
+    "prepublishOnly": "npm run check"
   },
-  "devDependencies": {
-    "@babel/cli": "^7.12.0",
-    "@babel/preset-env": "^7.12.0",
-    "@babel/preset-react": "^7.12.0",
-    "@babel/preset-typescript": "^7.12.0",
-    "@types/jest": "^27.0.1",
-    "@types/react": "^16.9.0",
-    "jest": "^26.5.0",
-    "rimraf": "^3.0.0",
-    "ts-jest": "^26.4.0",
-    "typescript": "^4.0.0"
+  "peerDependencies": {
+    "react": "^19.3.0"
   },
   "dependencies": {
-    "@babel/core": "^7.12.0",
-    "@babel/register": "^7.12.0",
-    "commander": "^6.1.0",
-    "react": "^16.14.0",
-    "xml-formatter": "^2.3.0"
+    "commander": "^15.1.0",
+    "esbuild": "^0.28.0",
+    "react-reconciler": "^0.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-reconciler": "^0.34.0",
+    "@vitest/coverage-v8": "^5.1.0",
+    "react": "^19.3.0",
+    "typescript": "^7.0.0",
+    "vitest": "^5.1.0"
   }
 }

@@ -1,22 +1,59 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { ConcurrentRoot } from 'react-reconciler/constants.js';
 
-import { renderElement } from './render-element';
-import xmlFormatter from 'xml-formatter';
+import { createContainerNode } from './nodes.js';
+import { reconciler } from './reconciler.js';
+import { serialize } from './serialize.js';
 
-type Config = {
-    prettify: boolean
+export type RenderOptions = {
+    prettify?: boolean;
+    indentation?: string;
+    xmlDeclaration?: boolean;
+    identifierPrefix?: string;
 };
 
-const prettify = (input: string) => xmlFormatter(input, {
-    indentation: '  ',
-    lineSeparator: '\n',
-    collapseContent: true
-});
+const xmlDeclaration = '<?xml version="1.0" encoding="UTF-8"?>';
 
-export const render = (element: ReactNode, config?: Config): string => {
-    let output = renderElement(element);
+export const render = (node: ReactNode, options: RenderOptions = {}): string => {
+    const prettify = options.prettify ?? false;
+    const indentation = options.indentation ?? '  ';
+    const container = createContainerNode();
+    const errors: unknown[] = [];
 
-    output = config?.prettify ? prettify(output) : output;
+    const root = reconciler.createContainer(
+        container,
+        ConcurrentRoot,
+        null,
+        false,
+        null,
+        options.identifierPrefix ?? '',
+        error => {
+            errors.push(error);
+        },
+        () => {},
+        () => {},
+        () => {},
+        null
+    );
 
-    return output;
+    try {
+        reconciler.updateContainerSync(node, root, null, null);
+        reconciler.flushSyncWork();
+
+        if (errors.length > 0) {
+            throw errors[0];
+        }
+
+        const markup = serialize(container.children, { prettify, indentation });
+
+        if (!options.xmlDeclaration) {
+            return markup;
+        }
+
+        return [xmlDeclaration, markup].join(prettify ? '\n' : '');
+    }
+    finally {
+        reconciler.updateContainerSync(null, root, null, null);
+        reconciler.flushSyncWork();
+    }
 };
