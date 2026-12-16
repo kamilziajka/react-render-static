@@ -1,3 +1,2 @@
-import { render } from './render';
-
-export { render };
+export { render } from './render.js';
+export type { RenderOptions } from './render.js';
